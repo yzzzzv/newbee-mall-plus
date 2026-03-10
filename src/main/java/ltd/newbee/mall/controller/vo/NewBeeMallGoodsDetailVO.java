@@ -8,8 +8,10 @@
  */
 package ltd.newbee.mall.controller.vo;
 
-import java.io.Serializable;
+import lombok.Data;
 
+import java.io.Serializable;
+@Data
 /**
  * 商品详情页VO
  */
@@ -33,67 +35,15 @@ public class NewBeeMallGoodsDetailVO implements Serializable {
 
     private String goodsDetailContent;
 
-    public Long getGoodsId() {
-        return goodsId;
-    }
+    // ==================== 新增的宠物专属字段 ====================
+    private String petType;       // 宠物类型 (e.g., dog, cat)
 
-    public void setGoodsId(Long goodsId) {
-        this.goodsId = goodsId;
-    }
+    private String petBreed;      // 宠物品种 (e.g., 泰迪, 英短)
 
-    public String getGoodsName() {
-        return goodsName;
-    }
+    private Integer petAgeMonth;  // 宠物年龄(月)
 
-    public void setGoodsName(String goodsName) {
-        this.goodsName = goodsName;
-    }
+    private Integer petGender;    // 宠物性别 (0-未知 1-公 2-母)
 
-    public String getGoodsIntro() {
-        return goodsIntro;
-    }
+    private String petDescription; // 宠物描述
 
-    public void setGoodsIntro(String goodsIntro) {
-        this.goodsIntro = goodsIntro;
-    }
-
-    public String getGoodsCoverImg() {
-        return goodsCoverImg;
-    }
-
-    public void setGoodsCoverImg(String goodsCoverImg) {
-        this.goodsCoverImg = goodsCoverImg;
-    }
-
-    public Integer getSellingPrice() {
-        return sellingPrice;
-    }
-
-    public void setSellingPrice(Integer sellingPrice) {
-        this.sellingPrice = sellingPrice;
-    }
-
-    public Integer getOriginalPrice() {
-        return originalPrice;
-    }
-
-    public void setOriginalPrice(Integer originalPrice) {
-        this.originalPrice = originalPrice;
-    }
-
-    public String getGoodsDetailContent() {
-        return goodsDetailContent;
-    }
-
-    public void setGoodsDetailContent(String goodsDetailContent) {
-        this.goodsDetailContent = goodsDetailContent;
-    }
-
-    public String[] getGoodsCarouselList() {
-        return goodsCarouselList;
-    }
-
-    public void setGoodsCarouselList(String[] goodsCarouselList) {
-        this.goodsCarouselList = goodsCarouselList;
-    }
 }
