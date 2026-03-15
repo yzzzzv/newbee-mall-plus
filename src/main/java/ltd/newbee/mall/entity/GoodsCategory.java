@@ -9,9 +9,10 @@
 package ltd.newbee.mall.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 
 import java.util.Date;
-
+@Data
 public class GoodsCategory {
     private Long categoryId;
 
@@ -34,6 +35,11 @@ public class GoodsCategory {
     private Date updateTime;
 
     private Integer updateUser;
+
+    //新增字段
+    private Byte isShow;
+
+    private Integer sortOrder;
 
     public Long getCategoryId() {
         return categoryId;
@@ -126,6 +132,8 @@ public class GoodsCategory {
         sb.append(", parentId=").append(parentId);
         sb.append(", categoryName=").append(categoryName);
         sb.append(", categoryRank=").append(categoryRank);
+        sb.append(", isShow=").append(isShow);
+        sb.append(", sortOrder=").append(sortOrder);
         sb.append(", isDeleted=").append(isDeleted);
         sb.append(", createTime=").append(createTime);
         sb.append(", createUser=").append(createUser);

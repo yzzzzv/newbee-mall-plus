@@ -9,9 +9,10 @@
 package ltd.newbee.mall.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 
 import java.util.Date;
-
+@Data
 public class NewBeeMallOrder {
     private Long orderId;
 
@@ -34,6 +35,9 @@ public class NewBeeMallOrder {
     private String userAddress;
 
     private Byte isDeleted;
+    // 新增字段
+    private String userName;
+    private String userPhone;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
@@ -159,6 +163,8 @@ public class NewBeeMallOrder {
         sb.append(", payTime=").append(payTime);
         sb.append(", orderStatus=").append(orderStatus);
         sb.append(", extraInfo=").append(extraInfo);
+        sb.append(", userName=").append(userName);
+        sb.append(", userPhone=").append(userPhone);
         sb.append(", userAddress=").append(userAddress);
         sb.append(", isDeleted=").append(isDeleted);
         sb.append(", createTime=").append(createTime);

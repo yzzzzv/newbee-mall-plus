@@ -11,6 +11,8 @@
         <result column="pay_time" jdbcType="TIMESTAMP" property="payTime"/>
         <result column="order_status" jdbcType="TINYINT" property="orderStatus"/>
         <result column="extra_info" jdbcType="VARCHAR" property="extraInfo"/>
+        <result column="user_name" jdbcType="VARCHAR" property="userName"/>
+        <result column="user_phone" jdbcType="VARCHAR" property="userPhone"/>
         <result column="user_address" jdbcType="VARCHAR" property="userAddress"/>
         <result column="is_deleted" jdbcType="TINYINT" property="isDeleted"/>
         <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
@@ -118,12 +120,13 @@
         insert into tb_newbee_mall_order (order_id, order_no, user_id,
                                           total_price, pay_status, pay_type,
                                           pay_time, order_status, extra_info,
-                                          user_address, is_deleted, create_time, update_time)
+                                          user_name, user_phone, user_address,
+                                          is_deleted, create_time, update_time)
         values (#{orderId,jdbcType=BIGINT}, #{orderNo,jdbcType=VARCHAR}, #{userId,jdbcType=BIGINT},
                 #{totalPrice,jdbcType=INTEGER}, #{payStatus,jdbcType=TINYINT}, #{payType,jdbcType=TINYINT},
                 #{payTime,jdbcType=TIMESTAMP}, #{orderStatus,jdbcType=TINYINT}, #{extraInfo,jdbcType=VARCHAR},
-                #{userAddress,jdbcType=VARCHAR}, #{isDeleted,jdbcType=TINYINT}, #{createTime,jdbcType=TIMESTAMP},
-                #{updateTime,jdbcType=TIMESTAMP})
+                #{userName,jdbcType=VARCHAR}, #{userPhone,jdbcType=VARCHAR}, #{userAddress,jdbcType=VARCHAR},
+                #{isDeleted,jdbcType=TINYINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
     </insert>
     <insert id="insertSelective" useGeneratedKeys="true" keyProperty="orderId"
             parameterType="ltd.newbee.mall.entity.NewBeeMallOrder">
@@ -155,6 +158,12 @@
             </if>
             <if test="extraInfo != null">
                 extra_info,
+            </if>
+            <if test="userName != null">
+                user_name,
+            </if>
+            <if test="userPhone != null">
+                user_phone,
             </if>
             <if test="userAddress != null">
                 user_address,
@@ -196,6 +205,12 @@
             </if>
             <if test="extraInfo != null">
                 #{extraInfo,jdbcType=VARCHAR},
+            </if>
+            <if test="userName != null">
+                #{userName,jdbcType=VARCHAR},
+            </if>
+            <if test="userPhone != null">
+                #{userPhone,jdbcType=VARCHAR},
             </if>
             <if test="userAddress != null">
                 #{userAddress,jdbcType=VARCHAR},
@@ -262,6 +277,12 @@
             <if test="extraInfo != null">
                 extra_info = #{extraInfo,jdbcType=VARCHAR},
             </if>
+            <if test="userName != null">
+                user_name = #{userName,jdbcType=VARCHAR},
+            </if>
+            <if test="userPhone != null">
+                user_phone = #{userPhone,jdbcType=VARCHAR},
+            </if>
             <if test="userAddress != null">
                 user_address = #{userAddress,jdbcType=VARCHAR},
             </if>
@@ -287,6 +308,8 @@
             pay_time     = #{payTime,jdbcType=TIMESTAMP},
             order_status = #{orderStatus,jdbcType=TINYINT},
             extra_info   = #{extraInfo,jdbcType=VARCHAR},
+            user_name    = #{userName,jdbcType=VARCHAR},
+            user_phone   = #{userPhone,jdbcType=VARCHAR},
             user_address = #{userAddress,jdbcType=VARCHAR},
             is_deleted   = #{isDeleted,jdbcType=TINYINT},
             create_time  = #{createTime,jdbcType=TIMESTAMP},

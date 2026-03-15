@@ -13,10 +13,11 @@
         <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
         <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
         <result column="is_deleted" jdbcType="BIT" property="isDeleted"/>
+        <result column="seckill_surplus" jdbcType="INTEGER" property="seckillSurplus"/>
     </resultMap>
     <sql id="Base_Column_List">
         seckill_id, goods_id, seckill_price, seckill_num, seckill_status, seckill_begin,
-        seckill_end, seckill_rank, create_time, update_time, is_deleted
+        seckill_end, seckill_rank, create_time, update_time, is_deleted, seckill_surplus
     </sql>
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
         select
@@ -86,11 +87,11 @@
         insert into tb_newbee_mall_seckill (seckill_id, goods_id, seckill_price,
                                             seckill_num, seckill_status, seckill_begin,
                                             seckill_end, seckill_rank, create_time,
-                                            update_time, is_deleted)
+                                            update_time, is_deleted, seckill_surplus)
         values (#{seckillId,jdbcType=BIGINT}, #{goodsId,jdbcType=BIGINT}, #{seckillPrice,jdbcType=INTEGER},
                 #{seckillNum,jdbcType=INTEGER}, #{seckillStatus,jdbcType=BIT}, #{seckillBegin,jdbcType=TIMESTAMP},
                 #{seckillEnd,jdbcType=TIMESTAMP}, #{seckillRank,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP},
-                #{updateTime,jdbcType=TIMESTAMP}, #{isDeleted,jdbcType=BIT})
+                #{updateTime,jdbcType=TIMESTAMP}, #{isDeleted,jdbcType=BIT}, #{seckillSurplus,jdbcType=INTEGER})
     </insert>
     <insert id="insertSelective" parameterType="ltd.newbee.mall.entity.NewBeeMallSeckill">
         insert into tb_newbee_mall_seckill
@@ -128,6 +129,9 @@
             <if test="isDeleted != null">
                 is_deleted,
             </if>
+            <if test="seckillSurplus != null">
+                seckill_surplus,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="seckillId != null">
@@ -162,6 +166,9 @@
             </if>
             <if test="isDeleted != null">
                 #{isDeleted,jdbcType=BIT},
+            </if>
+            <if test="seckillSurplus != null">
+                #{seckillSurplus,jdbcType=INTEGER},
             </if>
         </trim>
     </insert>
@@ -203,6 +210,9 @@
             <if test="isDeleted != null">
                 is_deleted = #{isDeleted,jdbcType=BIT},
             </if>
+            <if test="seckillSurplus != null">
+                seckill_surplus = #{seckillSurplus,jdbcType=INTEGER},
+            </if>
         </set>
         where seckill_id = #{seckillId,jdbcType=BIGINT}
     </update>
@@ -217,7 +227,8 @@
             seckill_rank   = #{seckillRank,jdbcType=INTEGER},
             create_time    = #{createTime,jdbcType=TIMESTAMP},
             update_time    = #{updateTime,jdbcType=TIMESTAMP},
-            is_deleted     = #{isDeleted,jdbcType=BIT}
+            is_deleted     = #{isDeleted,jdbcType=BIT},
+            seckill_surplus = #{seckillSurplus,jdbcType=INTEGER}
         where seckill_id = #{seckillId,jdbcType=INTEGER}
     </update>
 

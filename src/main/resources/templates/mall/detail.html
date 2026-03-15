@@ -33,6 +33,31 @@
                 </del>
             </div>
 
+            <!-- 宠物专属信息展示区域 -->
+            <div class="pet-info ml20 mt20" th:if="${goodsDetail.petType != null and goodsDetail.petType != ''}">
+                <div class="pet-item">
+                    <span class="label">宠物类型：</span>
+                    <span class="value" th:text="${goodsDetail.petType}"></span>
+                </div>
+                <div class="pet-item" th:if="${goodsDetail.petBreed != null and goodsDetail.petBreed != ''}">
+                    <span class="label">品种：</span>
+                    <span class="value" th:text="${goodsDetail.petBreed}"></span>
+                </div>
+                <div class="pet-item" th:if="${goodsDetail.petAgeMonth != null and goodsDetail.petAgeMonth > 0}">
+                    <span class="label">年龄：</span>
+                    <span class="value" th:text="${goodsDetail.petAgeMonth} + '个月'"></span>
+                </div>
+                <div class="pet-item" th:if="${goodsDetail.petGender != null and goodsDetail.petGender > 0}">
+                    <span class="label">性别：</span>
+                    <span class="value" th:text="${goodsDetail.petGender == 1 ? '公' : (goodsDetail.petGender == 2 ? '母' : '未知')}"></span>
+                </div>
+                <div class="pet-desc" th:if="${goodsDetail.petDescription != null and goodsDetail.petDescription != ''}">
+                    <span class="label">描述：</span>
+                    <span class="value" th:text="${goodsDetail.petDescription}"></span>
+                </div>
+            </div>
+            <!-- 宠物专属信息展示区域结束 -->
+
             <div class="order">
                 <input class="car" type="button" th:onclick="'saveAndGoCart('+${goodsDetail.goodsId}+')'" value="立即选购"/>
                 <input class="car" type="button" th:onclick="'saveToCart('+${goodsDetail.goodsId}+')'" value="加入购物车"/>

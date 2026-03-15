@@ -17,6 +17,12 @@
         <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
         <result column="update_user" jdbcType="INTEGER" property="updateUser"/>
         <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <result column="is_deleted" jdbcType="BIGINT" property="isDeleted"/>
+        <result column="pet_type" jdbcType="VARCHAR" property="petType"/>
+        <result column="pet_breed" jdbcType="VARCHAR" property="petBreed"/>
+        <result column="pet_age_month" jdbcType="INTEGER" property="petAgeMonth"/>
+        <result column="pet_gender" jdbcType="INTEGER" property="petGender"/>
+        <result column="pet_description" jdbcType="VARCHAR" property="petDescription"/>
     </resultMap>
     <resultMap extends="BaseResultMap" id="ResultMapWithBLOBs" type="ltd.newbee.mall.entity.NewBeeMallGoods">
         <result column="goods_detail_content" jdbcType="LONGVARCHAR" property="goodsDetailContent"/>
@@ -24,7 +30,7 @@
     <sql id="Base_Column_List">
         goods_id, goods_name, goods_intro,goods_category_id, goods_cover_img, goods_carousel, original_price,
     selling_price, stock_num, tag, goods_sell_status, create_user, create_time, update_user,
-    update_time
+    update_time, is_deleted, pet_type, pet_breed, pet_age_month, pet_gender, pet_description
     </sql>
     <sql id="Blob_Column_List">
         goods_detail_content
@@ -34,10 +40,10 @@
         INSERT INTO tb_newbee_mall_goods_info(goods_name, goods_intro, goods_category_id,goods_cover_img,
         goods_carousel,
         goods_detail_content,original_price,
-        selling_price, stock_num)
+        selling_price, stock_num, pet_type, pet_breed, pet_age_month, pet_gender, pet_description)
         VALUES
         <foreach collection="newBeeMallGoodsList" item="goods" separator=",">
-            (#{goods.goodsName},#{goods.goodsIntro},#{goods.goodsCategoryId},#{goods.goodsCoverImg},#{goods.goodsCarousel},#{goods.goodsDetailContent},#{goods.originalPrice},#{goods.sellingPrice},#{goods.stockNum})
+            (#{goods.goodsName},#{goods.goodsIntro},#{goods.goodsCategoryId},#{goods.goodsCoverImg},#{goods.goodsCarousel},#{goods.goodsDetailContent},#{goods.originalPrice},#{goods.sellingPrice},#{goods.stockNum},#{goods.petType},#{goods.petBreed},#{goods.petAgeMonth},#{goods.petGender},#{goods.petDescription})
         </foreach>
     </insert>
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="ResultMapWithBLOBs">
@@ -185,13 +191,16 @@
                                                goods_cover_img, goods_carousel, original_price,
                                                selling_price, stock_num, tag,
                                                goods_sell_status, create_user, create_time,
-                                               update_user, update_time, goods_detail_content)
+                                               update_user, update_time, goods_detail_content,
+                                               is_deleted, pet_type, pet_breed, pet_age_month, pet_gender, pet_description)
         values (#{goodsId,jdbcType=BIGINT}, #{goodsName,jdbcType=VARCHAR}, #{goodsIntro,jdbcType=VARCHAR},
                 #{goodsCoverImg,jdbcType=VARCHAR}, #{goodsCarousel,jdbcType=VARCHAR}, #{originalPrice,jdbcType=INTEGER},
                 #{sellingPrice,jdbcType=INTEGER}, #{stockNum,jdbcType=INTEGER}, #{tag,jdbcType=VARCHAR},
                 #{goodsSellStatus,jdbcType=TINYINT}, #{createUser,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP},
                 #{updateUser,jdbcType=INTEGER}, #{updateTime,jdbcType=TIMESTAMP},
-                #{goodsDetailContent,jdbcType=LONGVARCHAR})
+                #{goodsDetailContent,jdbcType=LONGVARCHAR}, #{isDeleted,jdbcType=BIGINT},
+                #{petType,jdbcType=VARCHAR}, #{petBreed,jdbcType=VARCHAR}, #{petAgeMonth,jdbcType=INTEGER},
+                #{petGender,jdbcType=INTEGER}, #{petDescription,jdbcType=VARCHAR})
     </insert>
     <insert id="insertSelective" parameterType="ltd.newbee.mall.entity.NewBeeMallGoods">
         insert into tb_newbee_mall_goods_info
@@ -244,6 +253,24 @@
             <if test="goodsDetailContent != null">
                 goods_detail_content,
             </if>
+            <if test="isDeleted != null">
+                is_deleted,
+            </if>
+            <if test="petType != null">
+                pet_type,
+            </if>
+            <if test="petBreed != null">
+                pet_breed,
+            </if>
+            <if test="petAgeMonth != null">
+                pet_age_month,
+            </if>
+            <if test="petGender != null">
+                pet_gender,
+            </if>
+            <if test="petDescription != null">
+                pet_description,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="goodsId != null">
@@ -293,6 +320,24 @@
             </if>
             <if test="goodsDetailContent != null">
                 #{goodsDetailContent,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="isDeleted != null">
+                #{isDeleted,jdbcType=BIGINT},
+            </if>
+            <if test="petType != null">
+                #{petType,jdbcType=VARCHAR},
+            </if>
+            <if test="petBreed != null">
+                #{petBreed,jdbcType=VARCHAR},
+            </if>
+            <if test="petAgeMonth != null">
+                #{petAgeMonth,jdbcType=INTEGER},
+            </if>
+            <if test="petGender != null">
+                #{petGender,jdbcType=INTEGER},
+            </if>
+            <if test="petDescription != null">
+                #{petDescription,jdbcType=VARCHAR},
             </if>
         </trim>
     </insert>
@@ -349,6 +394,24 @@
             <if test="goodsDetailContent != null">
                 goods_detail_content = #{goodsDetailContent,jdbcType=LONGVARCHAR},
             </if>
+            <if test="isDeleted != null">
+                is_deleted = #{isDeleted,jdbcType=BIGINT},
+            </if>
+            <if test="petType != null">
+                pet_type = #{petType,jdbcType=VARCHAR},
+            </if>
+            <if test="petBreed != null">
+                pet_breed = #{petBreed,jdbcType=VARCHAR},
+            </if>
+            <if test="petAgeMonth != null">
+                pet_age_month = #{petAgeMonth,jdbcType=INTEGER},
+            </if>
+            <if test="petGender != null">
+                pet_gender = #{petGender,jdbcType=INTEGER},
+            </if>
+            <if test="petDescription != null">
+                pet_description = #{petDescription,jdbcType=VARCHAR},
+            </if>
         </set>
         where goods_id = #{goodsId,jdbcType=BIGINT}
     </update>
@@ -367,7 +430,13 @@
             create_time          = #{createTime,jdbcType=TIMESTAMP},
             update_user          = #{updateUser,jdbcType=INTEGER},
             update_time          = #{updateTime,jdbcType=TIMESTAMP},
-            goods_detail_content = #{goodsDetailContent,jdbcType=LONGVARCHAR}
+            goods_detail_content = #{goodsDetailContent,jdbcType=LONGVARCHAR},
+            is_deleted           = #{isDeleted,jdbcType=BIGINT},
+            pet_type             = #{petType,jdbcType=VARCHAR},
+            pet_breed            = #{petBreed,jdbcType=VARCHAR},
+            pet_age_month        = #{petAgeMonth,jdbcType=INTEGER},
+            pet_gender           = #{petGender,jdbcType=INTEGER},
+            pet_description      = #{petDescription,jdbcType=VARCHAR}
         where goods_id = #{goodsId,jdbcType=BIGINT}
     </update>
     <update id="updateByPrimaryKey" parameterType="ltd.newbee.mall.entity.NewBeeMallGoods">
@@ -384,7 +453,13 @@
             create_user       = #{createUser,jdbcType=INTEGER},
             create_time       = #{createTime,jdbcType=TIMESTAMP},
             update_user       = #{updateUser,jdbcType=INTEGER},
-            update_time       = #{updateTime,jdbcType=TIMESTAMP}
+            update_time       = #{updateTime,jdbcType=TIMESTAMP},
+            is_deleted        = #{isDeleted,jdbcType=BIGINT},
+            pet_type          = #{petType,jdbcType=VARCHAR},
+            pet_breed         = #{petBreed,jdbcType=VARCHAR},
+            pet_age_month     = #{petAgeMonth,jdbcType=INTEGER},
+            pet_gender        = #{petGender,jdbcType=INTEGER},
+            pet_description   = #{petDescription,jdbcType=VARCHAR}
         where goods_id = #{goodsId,jdbcType=BIGINT}
     </update>
 

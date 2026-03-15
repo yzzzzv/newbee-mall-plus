@@ -9,9 +9,10 @@
 package ltd.newbee.mall.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 
 import java.util.Date;
-
+@Data
 public class NewBeeMallGoods {
     private Long goodsId;
 
@@ -25,6 +26,8 @@ public class NewBeeMallGoods {
 
     private String goodsCarousel;
 
+    private String goodsDetailContent;
+
     private Integer originalPrice;
 
     private Integer sellingPrice;
@@ -35,145 +38,31 @@ public class NewBeeMallGoods {
 
     private Byte goodsSellStatus;
 
-    private Integer createUser;
+
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
 
-    private Integer updateUser;
+    private Integer createUser;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 
-    private String goodsDetailContent;
+    private Integer updateUser;
+    // 👇 新增的宠物字段
+    private String petType;       // dog/cat
 
-    public Long getGoodsId() {
-        return goodsId;
-    }
+    private String petBreed;      // 品种
 
-    public void setGoodsId(Long goodsId) {
-        this.goodsId = goodsId;
-    }
+    private Integer petAgeMonth;  // 年龄
 
-    public String getGoodsName() {
-        return goodsName;
-    }
+    private Byte petGender;    // 性别
 
-    public void setGoodsName(String goodsName) {
-        this.goodsName = goodsName == null ? null : goodsName.trim();
-    }
+    private String petDescription; // 描述
 
-    public String getGoodsIntro() {
-        return goodsIntro;
-    }
+    private Byte isDeleted; // 是否删除
 
-    public void setGoodsIntro(String goodsIntro) {
-        this.goodsIntro = goodsIntro == null ? null : goodsIntro.trim();
-    }
 
-    public Long getGoodsCategoryId() {
-        return goodsCategoryId;
-    }
-
-    public void setGoodsCategoryId(Long goodsCategoryId) {
-        this.goodsCategoryId = goodsCategoryId;
-    }
-
-    public String getGoodsCoverImg() {
-        return goodsCoverImg;
-    }
-
-    public void setGoodsCoverImg(String goodsCoverImg) {
-        this.goodsCoverImg = goodsCoverImg == null ? null : goodsCoverImg.trim();
-    }
-
-    public String getGoodsCarousel() {
-        return goodsCarousel;
-    }
-
-    public void setGoodsCarousel(String goodsCarousel) {
-        this.goodsCarousel = goodsCarousel == null ? null : goodsCarousel.trim();
-    }
-
-    public Integer getOriginalPrice() {
-        return originalPrice;
-    }
-
-    public void setOriginalPrice(Integer originalPrice) {
-        this.originalPrice = originalPrice;
-    }
-
-    public Integer getSellingPrice() {
-        return sellingPrice;
-    }
-
-    public void setSellingPrice(Integer sellingPrice) {
-        this.sellingPrice = sellingPrice;
-    }
-
-    public Integer getStockNum() {
-        return stockNum;
-    }
-
-    public void setStockNum(Integer stockNum) {
-        this.stockNum = stockNum;
-    }
-
-    public String getTag() {
-        return tag;
-    }
-
-    public void setTag(String tag) {
-        this.tag = tag == null ? null : tag.trim();
-    }
-
-    public Byte getGoodsSellStatus() {
-        return goodsSellStatus;
-    }
-
-    public void setGoodsSellStatus(Byte goodsSellStatus) {
-        this.goodsSellStatus = goodsSellStatus;
-    }
-
-    public Integer getCreateUser() {
-        return createUser;
-    }
-
-    public void setCreateUser(Integer createUser) {
-        this.createUser = createUser;
-    }
-
-    public Date getCreateTime() {
-        return createTime;
-    }
-
-    public void setCreateTime(Date createTime) {
-        this.createTime = createTime;
-    }
-
-    public Integer getUpdateUser() {
-        return updateUser;
-    }
-
-    public void setUpdateUser(Integer updateUser) {
-        this.updateUser = updateUser;
-    }
-
-    public Date getUpdateTime() {
-        return updateTime;
-    }
-
-    public void setUpdateTime(Date updateTime) {
-        this.updateTime = updateTime;
-    }
-
-    public String getGoodsDetailContent() {
-        return goodsDetailContent;
-    }
-
-    public void setGoodsDetailContent(String goodsDetailContent) {
-        this.goodsDetailContent = goodsDetailContent == null ? null : goodsDetailContent.trim();
-    }
 
     @Override
     public String toString() {
@@ -184,18 +73,25 @@ public class NewBeeMallGoods {
         sb.append(", goodsId=").append(goodsId);
         sb.append(", goodsName=").append(goodsName);
         sb.append(", goodsIntro=").append(goodsIntro);
+        sb.append(", goodsCategoryId=").append(goodsCategoryId);
         sb.append(", goodsCoverImg=").append(goodsCoverImg);
         sb.append(", goodsCarousel=").append(goodsCarousel);
+        sb.append(", goodsDetailContent=").append(goodsDetailContent);
         sb.append(", originalPrice=").append(originalPrice);
         sb.append(", sellingPrice=").append(sellingPrice);
         sb.append(", stockNum=").append(stockNum);
         sb.append(", tag=").append(tag);
         sb.append(", goodsSellStatus=").append(goodsSellStatus);
-        sb.append(", createUser=").append(createUser);
+        sb.append(", isDeleted=").append(isDeleted);
         sb.append(", createTime=").append(createTime);
-        sb.append(", updateUser=").append(updateUser);
+        sb.append(", createUser=").append(createUser);
         sb.append(", updateTime=").append(updateTime);
-        sb.append(", goodsDetailContent=").append(goodsDetailContent);
+        sb.append(", updateUser=").append(updateUser);
+        sb.append(", petType=").append(petType);
+        sb.append(", petBreed=").append(petBreed);
+        sb.append(", petAgeMonth=").append(petAgeMonth);
+        sb.append(", petGender=").append(petGender);
+        sb.append(", petDescription=").append(petDescription);
         sb.append("]");
         return sb.toString();
     }

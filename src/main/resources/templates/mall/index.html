@@ -1,7 +1,57 @@
 <!-- Copyright (c) 2019-2020 十三 all rights reserved. -->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{mall/header::head-fragment('NewBee商城-首页','index')}">
+<head th:replace="~{mall/header::head-fragment('NewBee 商城 - 首页','index')}">
+    <style>
+        #sub_banner h2 {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+        .hot-goods-item {
+            display: inline-block;
+            width: 23%;
+            margin: 0 1%;
+            text-align: center;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        .hot-goods-item:hover {
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .hot-goods-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .hot-goods-item .goods-name {
+            font-size: 14px;
+            color: #333;
+            margin: 10px 0 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .hot-goods-item .goods-intro {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .hot-goods-item .goods-price {
+            font-size: 16px;
+            color: #ff6b00;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
 <header th:replace="~{mall/header::header-fragment}"></header>
@@ -63,12 +113,16 @@
     </div>
 
     <div id="sub_banner">
+        <h2>热销商品</h2>
         <!-- 已配置热销商品则显示配置内容 -->
         <th:block th:unless="${#lists.isEmpty(hotGoodses)}">
             <th:block th:each="hotGoodse : ${hotGoodses}">
-                <div class="hot-image">
+                <div class="hot-goods-item">
                     <a th:href="@{'/goods/detail/'+${hotGoodse.goodsId}}">
                         <img th:src="@{${hotGoodse.goodsCoverImg}}" th:alt="${hotGoodse.goodsName}">
+                        <p class="goods-name" th:text="${hotGoodse.goodsName}">商品名称</p>
+                        <p class="goods-intro" th:text="${hotGoodse.goodsIntro}">商品简介</p>
+                        <p class="goods-price" th:text="${hotGoodse.sellingPrice} + '元'">价格</p>
                     </a>
                 </div>
             </th:block>

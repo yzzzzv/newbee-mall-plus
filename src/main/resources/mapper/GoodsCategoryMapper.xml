@@ -7,6 +7,8 @@
         <result column="parent_id" jdbcType="BIGINT" property="parentId"/>
         <result column="category_name" jdbcType="VARCHAR" property="categoryName"/>
         <result column="category_rank" jdbcType="INTEGER" property="categoryRank"/>
+        <result column="is_show" jdbcType="TINYINT" property="isShow"/>
+        <result column="sort_order" jdbcType="INTEGER" property="sortOrder"/>
         <result column="is_deleted" jdbcType="TINYINT" property="isDeleted"/>
         <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
         <result column="create_user" jdbcType="INTEGER" property="createUser"/>
@@ -14,7 +16,7 @@
         <result column="update_user" jdbcType="INTEGER" property="updateUser"/>
     </resultMap>
     <sql id="Base_Column_List">
-    category_id, category_level, parent_id, category_name, category_rank, is_deleted, 
+    category_id, category_level, parent_id, category_name, category_rank,is_show, sort_order,is_deleted,
     create_time, create_user, update_time, update_user
   </sql>
     <select id="findGoodsCategoryList" parameterType="Map" resultMap="BaseResultMap">
@@ -28,9 +30,12 @@
             <if test="parentId!=null and parentId!=''">
                 and parent_id = #{parentId}
             </if>
+            <if test="isShow!=null">
+            and is_show = #{isShow}
+            </if>
             and is_deleted = 0
         </where>
-        order by category_rank desc
+        order by sort_order asc ,category_rank desc
         <if test="start!=null and limit!=null">
             limit #{start},#{limit}
         </if>
@@ -43,6 +48,9 @@
             </if>
             <if test="parentId!=null and parentId!=''">
                 and parent_id = #{parentId}
+            </if>
+            <if test="isShow!=null">
+                and is_show = #{isShow}
             </if>
             and is_deleted = 0
         </where>
@@ -70,7 +78,7 @@
         </foreach>
         and category_level = #{categoryLevel,jdbcType=TINYINT}
         and is_deleted = 0
-        order by category_rank desc
+        order by sort_order asc, category_rank desc
         <if test="number>0">
             limit #{number}
         </if>
@@ -88,11 +96,11 @@
     </update>
     <insert id="insert" parameterType="ltd.newbee.mall.entity.GoodsCategory">
     insert into tb_newbee_mall_goods_category (category_id, category_level, parent_id, 
-      category_name, category_rank, is_deleted, 
+      category_name, category_rank,is_show, sort_order, is_deleted,
       create_time, create_user, update_time, 
       update_user)
     values (#{categoryId,jdbcType=BIGINT}, #{categoryLevel,jdbcType=TINYINT}, #{parentId,jdbcType=BIGINT}, 
-      #{categoryName,jdbcType=VARCHAR}, #{categoryRank,jdbcType=INTEGER}, #{isDeleted,jdbcType=TINYINT}, 
+      #{categoryName,jdbcType=VARCHAR}, #{categoryRank,jdbcType=INTEGER}, #{isShow,jdbcType=TINYINT} , #{sortOrder,jdbcType=INTEGER},#{isDeleted,jdbcType=TINYINT},
       #{createTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=INTEGER}, #{updateTime,jdbcType=TIMESTAMP}, 
       #{updateUser,jdbcType=INTEGER})
   </insert>
@@ -113,6 +121,12 @@
             </if>
             <if test="categoryRank != null">
                 category_rank,
+            </if>
+            <if test="isShow != null">
+                is_show,
+            </if>
+            <if test="sortOrder != null">
+                sort_order,
             </if>
             <if test="isDeleted != null">
                 is_deleted,
@@ -146,6 +160,12 @@
             <if test="categoryRank != null">
                 #{categoryRank,jdbcType=INTEGER},
             </if>
+            <if test="isShow != null">
+                #{isShow,jdbcType=TINYINT},
+            </if>
+            <if test="sortOrder != null">
+                #{sortOrder,jdbcType=INTEGER},
+            </if>
             <if test="isDeleted != null">
                 #{isDeleted,jdbcType=TINYINT},
             </if>
@@ -178,6 +198,12 @@
             <if test="categoryRank != null">
                 category_rank = #{categoryRank,jdbcType=INTEGER},
             </if>
+            <if test="isShow != null">
+                is_show = #{isShow,jdbcType=TINYINT},
+            </if>
+            <if test="sortOrder != null">
+                sort_order = #{sortOrder,jdbcType=INTEGER},
+            </if>
             <if test="isDeleted != null">
                 is_deleted = #{isDeleted,jdbcType=TINYINT},
             </if>
@@ -202,6 +228,8 @@
       parent_id = #{parentId,jdbcType=BIGINT},
       category_name = #{categoryName,jdbcType=VARCHAR},
       category_rank = #{categoryRank,jdbcType=INTEGER},
+      is_show = #{isShow,jdbcType=TINYINT},
+      sort_order = #{sortOrder,jdbcType=INTEGER},
       is_deleted = #{isDeleted,jdbcType=TINYINT},
       create_time = #{createTime,jdbcType=TIMESTAMP},
       create_user = #{createUser,jdbcType=INTEGER},
