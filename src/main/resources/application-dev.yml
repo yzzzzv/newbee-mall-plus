@@ -24,3 +24,27 @@ spring:
       connect-timeout: 5000ms
       timeout: 5000ms
       client-type: lettuce
+
+  # RabbitMQ 配置 - 简化版（删除所有 cache 配置）
+  rabbitmq:
+    host: 127.0.0.1          # RabbitMQ 服务器地址
+    port: 5672               # AMQP 端口
+    username: guest          # 用户名
+    password: guest          # 密码
+    virtual-host: /          # 虚拟主机
+    # 消息确认机制（生产者确认）
+    publisher-confirm-type: correlated  # 消息确认模式
+    publisher-returns: true             # 启用消息返回
+    # 消费者配置
+    listener:
+      simple:
+        acknowledge-mode: manual        # 手动 ACK 模式
+        prefetch: 1                     # 每次只推送 1 条消息
+        retry:
+          enabled: true                 # 启用重试
+          initial-interval: 1000ms      # 初始重试间隔
+          max-attempts: 3               # 最大重试次数
+          multiplier: 2.0               # 重试间隔倍数
+    # 模板配置
+    template:
+      mandatory: true                   # 启用强制投递

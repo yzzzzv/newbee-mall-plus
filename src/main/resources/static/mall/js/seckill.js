@@ -1,7 +1,7 @@
 // 存放主要交换逻辑js代码
 // javascript 模块化
 var seckill = {
-    // 封装秒杀相关ajax的url
+    // 封装秒杀相关 ajax 的 url
     URL: {
         basePath: function () {
             return _ctx;
@@ -17,6 +17,12 @@ var seckill = {
         },
         execution: function (seckillId, userId, md5) {
             return seckill.URL.basePath() + 'seckillExecution/' + seckillId + '/' + userId + '/' + md5;
+        },
+        executionAsync: function (seckillId, userId, token, randomKey) {
+            return seckill.URL.basePath() + 'seckillExecution/' + seckillId + '/' + userId + '/' + token + '/' + randomKey;
+        },
+        result: function (seckillId, userId) {
+            return seckill.URL.basePath() + 'seckill/result/' + seckillId + '/' + userId;
         },
         settle: function (seckillSuccessId, userId, md5) {
             return seckill.URL.basePath() + 'saveSeckillOrder/' + seckillSuccessId + '/' + userId + '/' + md5;
@@ -37,8 +43,9 @@ var seckill = {
                 var exposer = result['data'];
                 if (exposer['seckillStatusEnum'] == "START") {
                     // 开启秒杀
-                    var md5 = exposer['md5'];
-                    var killUrl = seckill.URL.execution(seckillId, userId, md5);
+                    var token = exposer['token'];
+                    var randomKey = exposer['randomKey'];
+                    var killUrl = seckill.URL.executionAsync(seckillId, userId, token, randomKey);
                     console.log('killUrl=' + killUrl);
                     $('#killBtn').one('click', function () {
                         if (!userId) {
@@ -47,21 +54,38 @@ var seckill = {
                             });
                             return;
                         }
-                        // 执行秒杀请求
+                        // 执行秒杀请求（异步 MQ）
                         // 1.先禁用按钮
                         $(this).addClass('disabled');
                         // 2.发送秒杀请求
                         $.post(killUrl, {}, function (result) {
                             if (result['resultCode'] == 200) {
-                                var seckillSuccess = result['data'];
-                                var seckillSuccessId = seckillSuccess['seckillSuccessId'];
-                                var md5 = seckillSuccess['md5'];
-                                var settleUrl = seckill.URL.settle(seckillSuccessId, userId, md5);
-                                location.href = settleUrl;
+                                var seckillResult = result['data'];
+                                // 判断是否排队中
+                                if (seckillResult['md5'] === 'QUEUEING') {
+                                    // 显示排队中弹窗
+                                    swal({
+                                        title: "正在排队中...",
+                                        text: "系统正在处理您的秒杀请求，请稍候",
+                                        icon: "info",
+                                        button: false,
+                                        closeOnClickOutside: false
+                                    });
+                                    
+                                    // 开始轮询结果
+                                    seckill.pollResult(seckillId, userId);
+                                } else {
+                                    // 直接成功（兼容旧逻辑）
+                                    var seckillSuccessId = seckillResult['seckillSuccessId'];
+                                    var md5 = seckillResult['md5'];
+                                    var settleUrl = seckill.URL.settle(seckillSuccessId, userId, md5);
+                                    location.href = settleUrl;
+                                }
                             } else {
                                 swal(result['message'], {
                                     icon: "error",
                                 });
+                                $('#killBtn').removeClass('disabled');
                             }
                         });
                     });
@@ -82,6 +106,50 @@ var seckill = {
             }
         });
     },
+
+    // 轮询秒杀结果
+    pollResult: function (seckillId, userId) {
+        var pollTimer = setInterval(function () {
+            $.get(seckill.URL.result(seckillId, userId), {}, function (result) {
+                if (result['resultCode'] == 200) {
+                    var data = result['data'];
+                    var status = data['status'];
+                    
+                    if (status === 'SUCCESS') {
+                        // 秒杀成功，停止轮询
+                        clearInterval(pollTimer);
+                        swal.close();
+                        
+                        // 跳转到订单确认页
+                        var settleUrl = seckill.URL.settle(data['successId'], userId, data['md5']);
+                        location.href = settleUrl;
+                        
+                    } else if (status === 'FAIL') {
+                        // 秒杀失败，停止轮询
+                        clearInterval(pollTimer);
+                        swal.close();
+                        
+                        swal({
+                            title: "很遗憾！",
+                            text: data['message'] || "秒杀失败",
+                            icon: "error"
+                        }).then(function () {
+                            $('#killBtn').removeClass('disabled');
+                        });
+                        
+                    } else if (status === 'QUEUEING') {
+                        // 继续排队中，更新提示
+                        console.log('继续排队中...');
+                    }
+                } else {
+                    console.log('轮询失败：' + result['message']);
+                }
+            }).fail(function () {
+                console.log('轮询请求失败');
+            });
+        }, 2000); // 每 2 秒轮询一次
+    },
+
     // 检查秒杀商品库存
     checkStock: function (seckillId) {
         $.post(seckill.URL.checkStock(seckillId), {}, function (result) {

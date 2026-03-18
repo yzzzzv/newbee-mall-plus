@@ -56,7 +56,7 @@ public class RedisCache {
     }
 
     /**
-     * lua原子自减脚本
+     * lua 原子自减脚本
      */
     private String buildLuaDecrScript() {
         return """
@@ -66,6 +66,31 @@ public class RedisCache {
                 return c;
                 end
                 c = redis.call('decr',KEYS[1])
+                return c;""";
+    }
+
+    /**
+     * string 类型原子递增，不会超过最大值
+     *
+     * @param key redis 键
+     * @return 递增后返回值
+     */
+    public Long luaIncrement(final String key) {
+        RedisScript<Long> redisScript = new DefaultRedisScript<>(buildLuaIncrScript(), Long.class);
+        Number execute = (Number) redisTemplate.execute(redisScript, Collections.singletonList(key));
+        if (execute == null) {
+            return 1L;
+        }
+        return execute.longValue();
+    }
+
+    /**
+     * lua 原子自增脚本
+     */
+    private String buildLuaIncrScript() {
+        return """
+                local c
+                c = redis.call('incr',KEYS[1])
                 return c;""";
     }
 

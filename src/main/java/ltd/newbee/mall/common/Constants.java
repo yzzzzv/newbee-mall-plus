@@ -123,4 +123,33 @@ public class Constants {
      */
     public static final String SECKILL_SUCCESS_USER_ID = REDIS_KEY_PREFIX + "seckill_success_user_id:";
 
+    /**
+     * 秒杀令牌前缀
+     */
+    public static final String SECKILL_TOKEN_PREFIX = REDIS_KEY_PREFIX + "seckill_token:";
+
+    /**
+     * 服务器盐值（用于生成令牌）
+     */
+    public static final String SERVER_SALT = "newbee_mall_plus_seckill_salt_2026";
+
+    /**
+     * 秒杀队列相关配置
+     */
+    public static final String SECKILL_EXCHANGE = "seckill.exchange.direct";
+    
+    public static final String SECKILL_ROUTING_KEY = "seckill.order.create";
+    
+    public static final String SECKILL_QUEUE = "seckill.order.queue";
+
+    /**
+     * 秒杀结果缓存键（用于前端轮询）
+     */
+    public static final String SECKILL_RESULT_KEY = REDIS_KEY_PREFIX + "seckill_result:";
+
+    /**
+     * 已处理消息的键前缀（幂等性检查）
+     */
+    public static final String SECKILL_PROCESSED_KEY = REDIS_KEY_PREFIX + "seckill_processed:";
+
 }

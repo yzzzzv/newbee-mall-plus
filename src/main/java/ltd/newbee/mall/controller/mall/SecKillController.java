@@ -13,10 +13,13 @@ import ltd.newbee.mall.entity.NewBeeMallGoods;
 import ltd.newbee.mall.entity.NewBeeMallSeckill;
 import ltd.newbee.mall.redis.RedisCache;
 import ltd.newbee.mall.service.NewBeeMallSeckillService;
+import ltd.newbee.mall.service.impl.NewBeeMallSeckillServiceImpl;
 import ltd.newbee.mall.util.BeanUtil;
 import ltd.newbee.mall.util.MD5Util;
 import ltd.newbee.mall.util.Result;
 import ltd.newbee.mall.util.ResultGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +36,7 @@ import java.util.stream.Collectors;
 
 @Controller
 public class SecKillController {
+    private static final Logger logger = LoggerFactory.getLogger(NewBeeMallSeckillServiceImpl.class);
 
     @Autowired
     private NewBeeMallSeckillService newBeeMallSeckillService;
@@ -92,21 +96,51 @@ public class SecKillController {
     /**
      * 使用限流注解进行接口限流操作
      *
-     * @param seckillId 秒杀ID
-     * @param userId    用户ID
-     * @param md5       秒杀链接的MD5加密信息
+     * @param seckillId 秒杀 ID
+     * @param userId    用户 ID
+     * @param token     秒杀令牌
+     * @param randomKey 随机 key
      * @return result
      */
+    @PostMapping(value = "/seckillExecution/{seckillId}/{userId}/{token}/{randomKey}")
     @ResponseBody
-    @PostMapping(value = "/seckillExecution/{seckillId}/{userId}/{md5}")
     public Result execute(@PathVariable Long seckillId,
                           @PathVariable Long userId,
-                          @PathVariable String md5) {
-        // 判断md5信息是否合法
-        if (md5 == null || userId == null || !md5.equals(MD5Util.MD5Encode(seckillId.toString(), Constants.UTF_ENCODING))) {
-            throw new NewBeeMallException("秒杀商品不存在");
+                          @PathVariable String token,
+                          @PathVariable String randomKey) {
+        logger.info("收到秒杀请求 - seckillId: {}, userId: {}, token: {}, randomKey: {}", 
+            seckillId, userId, token, randomKey);
+        
+        //验证实体的完整性
+        if (token == null || randomKey == null || userId == null){
+            logger.error("参数为空 - token: {}, randomKey: {}, userId: {}", token, randomKey, userId);
+            throw new NewBeeMallException("秒杀错误！");
         }
+        
+        //验证令牌是否有效
+        String tokenKey =  Constants.SECKILL_TOKEN_PREFIX + seckillId + ":" + randomKey;
+        String cachedToken = redisCache.getCacheObject(tokenKey);
+        
+        logger.info("从 Redis 获取令牌 - tokenKey: {}, cachedToken: {}", tokenKey, cachedToken);
+        
+        if (cachedToken == null) {
+            logger.error("Redis 中令牌不存在 - tokenKey: {}", tokenKey);
+            throw new NewBeeMallException("令牌已过期或不存在");
+        }
+        
+        if (!cachedToken.equals(token)) {
+            logger.error("令牌不匹配 - cachedToken: {}, requestToken: {}", cachedToken, token);
+            throw new NewBeeMallException("非法的秒杀请求");
+        }
+        
+        //有效，执行秒杀逻辑
+        logger.info("令牌验证通过，开始秒杀");
         SeckillSuccessVO seckillSuccessVO = newBeeMallSeckillService.executeSeckill(seckillId, userId);
+        
+        //秒杀成功后立即删除令牌，防止重复提交
+        redisCache.deleteObject(tokenKey);
+        logger.info("秒杀完成，令牌已删除");
+
         return ResultGenerator.genSuccessResult(seckillSuccessVO);
     }
 
@@ -181,6 +215,22 @@ public class SecKillController {
             redisCache.setCacheObject(Constants.SECKILL_GOODS_DETAIL + seckillId, newBeeMallSeckillGoodsVO);
         }
         return ResultGenerator.genSuccessResult(newBeeMallSeckillGoodsVO);
+    }
+
+    /**
+     * 轮询秒杀结果（MQ 异步处理后）
+     */
+    @GetMapping("/seckill/result/{seckillId}/{userId}")
+    @ResponseBody
+    public Result getSeckillResult(@PathVariable Long seckillId, @PathVariable Long userId) {
+        String resultKey = Constants.SECKILL_RESULT_KEY + seckillId + ":" + userId;
+        Object result = redisCache.getCacheObject(resultKey);
+        
+        if (result == null) {
+            return ResultGenerator.genFailResult("未找到秒杀结果");
+        }
+        
+        return ResultGenerator.genSuccessResult(result);
     }
 
 }

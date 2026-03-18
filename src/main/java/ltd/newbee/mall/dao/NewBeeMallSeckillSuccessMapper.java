@@ -1,6 +1,7 @@
 package ltd.newbee.mall.dao;
 
 import ltd.newbee.mall.entity.NewBeeMallSeckillSuccess;
+import org.apache.ibatis.annotations.Param;
 
 public interface NewBeeMallSeckillSuccessMapper {
     int deleteByPrimaryKey(Integer secId);
@@ -15,5 +16,13 @@ public interface NewBeeMallSeckillSuccessMapper {
 
     int updateByPrimaryKey(NewBeeMallSeckillSuccess record);
 
-    NewBeeMallSeckillSuccess getSeckillSuccessByUserIdAndSeckillId(Long userId, Long seckillId);
+    /**
+     * 根据用户 ID 和秒杀 ID 查询秒杀成功记录
+     * @param userId 用户 ID
+     * @param seckillId 秒杀 ID
+     * @return 秒杀成功记录
+     */
+    NewBeeMallSeckillSuccess getSeckillSuccessByUserIdAndSeckillId(@Param("userId") Long userId,
+                                                                      @Param("seckillId") Long seckillId);
+
 }

@@ -24,6 +24,7 @@
         from tb_newbee_mall_seckill_success
         where seckill_id = #{seckillId}
         and user_id = #{userId}
+        limit 1
     </select>
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
         delete
