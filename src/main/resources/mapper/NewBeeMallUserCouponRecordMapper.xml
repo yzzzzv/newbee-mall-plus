@@ -32,9 +32,8 @@
                                                        use_status, used_time, order_id,
                                                        create_time, update_time, is_deleted)
         values (#{couponUserId,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{couponId,jdbcType=BIGINT},
-                #{useStatus,jdbcType=TINYINT}, #{usedTime,jdbcType=TIMESTAMP}, #{startTime,jdbcType=TIMESTAMP},
-                #{endTime,jdbcType=TIMESTAMP}, #{orderId,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP},
-                #{updateTime,jdbcType=TIMESTAMP}, #{isDeleted,jdbcType=TINYINT})
+                #{useStatus,jdbcType=TINYINT}, #{usedTime,jdbcType=TIMESTAMP}, #{orderId,jdbcType=BIGINT},
+                #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, #{isDeleted,jdbcType=TINYINT})
     </insert>
     <insert id="insertSelective" parameterType="ltd.newbee.mall.entity.NewBeeMallUserCouponRecord">
         insert into tb_newbee_mall_user_coupon_record

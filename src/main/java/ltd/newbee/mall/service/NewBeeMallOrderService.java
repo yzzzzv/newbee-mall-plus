@@ -17,6 +17,7 @@ import ltd.newbee.mall.util.PageQueryUtil;
 import ltd.newbee.mall.util.PageResult;
 
 import java.util.List;
+import java.util.Map;
 
 public interface NewBeeMallOrderService {
     /**
@@ -132,4 +133,8 @@ public interface NewBeeMallOrderService {
     String paySuccess(String orderNo, int payType);
 
     List<NewBeeMallOrderItemVO> getOrderItems(Long id);
+
+    String createOrderAsync(NewBeeMallUserVO user, Long couponUserId, List<NewBeeMallShoppingCartItemVO> myShoppingCartItems);
+
+    Map<String, Object> getOrderCreateResult(String orderTaskId, Long userId);
 }

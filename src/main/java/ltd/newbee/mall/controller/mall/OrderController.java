@@ -80,23 +80,64 @@ public class OrderController {
         return "mall/my-orders";
     }
 
-    @RepeatSubmit
-    @GetMapping("/saveOrder")
-    public String saveOrder(Long couponUserId, HttpSession httpSession) {
-        NewBeeMallUserVO user = (NewBeeMallUserVO) httpSession.getAttribute(Constants.MALL_USER_SESSION_KEY);
-        List<NewBeeMallShoppingCartItemVO> myShoppingCartItems = newBeeMallShoppingCartService.getMyShoppingCartItems(user.getUserId());
-        if (StringUtils.isEmpty(user.getAddress().trim())) {
-            //无收货地址
-            NewBeeMallException.fail(ServiceResultEnum.NULL_ADDRESS_ERROR.getResult());
+//    @RepeatSubmit
+//    @GetMapping("/saveOrder")
+//    public String saveOrder(Long couponUserId, HttpSession httpSession) {
+//        NewBeeMallUserVO user = (NewBeeMallUserVO) httpSession.getAttribute(Constants.MALL_USER_SESSION_KEY);
+//        List<NewBeeMallShoppingCartItemVO> myShoppingCartItems = newBeeMallShoppingCartService.getMyShoppingCartItems(user.getUserId());
+//        if (StringUtils.isEmpty(user.getAddress().trim())) {
+//            //无收货地址
+//            NewBeeMallException.fail(ServiceResultEnum.NULL_ADDRESS_ERROR.getResult());
+//        }
+//        if (CollectionUtils.isEmpty(myShoppingCartItems)) {
+//            //购物车中无数据则跳转至错误页
+//            NewBeeMallException.fail(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
+//        }
+//        //保存订单并返回订单号
+//        String saveOrderResult = newBeeMallOrderService.saveOrder(user, couponUserId, myShoppingCartItems);
+//        //跳转到订单详情页
+//        return "redirect:/orders/" + saveOrderResult;
+//    }
+    @PostMapping("/order/createOrder")
+    @ResponseBody
+    public Result createOder(@RequestParam(required = false) Long couponUserId , HttpSession httpSession){
+        NewBeeMallUserVO user =(NewBeeMallUserVO)httpSession.getAttribute(Constants.MALL_USER_SESSION_KEY);
+        try {
+            List<NewBeeMallShoppingCartItemVO> myShoppingCartItems = newBeeMallShoppingCartService.getMyShoppingCartItems(user.getUserId());
+            if (StringUtils.isEmpty(user.getAddress().trim())){
+                //校验地址
+                return ResultGenerator.genFailResult(ServiceResultEnum.NULL_ADDRESS_ERROR.getResult());
+            }
+            if (CollectionUtils.isEmpty(myShoppingCartItems)){
+                //校验购物车数据
+                return ResultGenerator.genFailResult(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
+            }
+            //异步创建订单，返回订单创建任务ID
+            String orderTaskId = newBeeMallOrderService.createOrderAsync(user, couponUserId,myShoppingCartItems);
+            Map<String,Object> result = new HashMap<>();
+            result.put("orderTaskId", orderTaskId);
+            result.put("message", "订单正在创建中，请稍后查询");
+
+            return ResultGenerator.genSuccessResult(result);
+        } catch (Exception e) {
+            log.error("创建订单失败", e);
+            return ResultGenerator.genFailResult("订单创建失败：" + e.getMessage());
         }
-        if (CollectionUtils.isEmpty(myShoppingCartItems)) {
-            //购物车中无数据则跳转至错误页
-            NewBeeMallException.fail(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
+    }
+    @GetMapping("/order/getOrderCreateResult")
+    @ResponseBody
+    public Result getOrderCreateResult(@RequestParam String orderTaskId, HttpSession httpSession){
+        NewBeeMallUserVO user =(NewBeeMallUserVO)httpSession.getAttribute(Constants.MALL_USER_SESSION_KEY);
+        try {
+            Map<String , Object> result =  newBeeMallOrderService.getOrderCreateResult(orderTaskId,user.getUserId());
+            if (result==null){
+                return ResultGenerator.genFailResult("订单创建任务不存在");
+            }
+            return ResultGenerator.genSuccessResult(result);
+        } catch (Exception e) {
+            log.error("查询订单创建结果失败", e);
+            return ResultGenerator.genFailResult("查询失败：" + e.getMessage());
         }
-        //保存订单并返回订单号
-        String saveOrderResult = newBeeMallOrderService.saveOrder(user, couponUserId, myShoppingCartItems);
-        //跳转到订单详情页
-        return "redirect:/orders/" + saveOrderResult;
     }
 
     @RepeatSubmit

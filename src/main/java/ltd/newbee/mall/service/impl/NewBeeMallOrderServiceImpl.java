@@ -12,22 +12,26 @@ import ltd.newbee.mall.common.*;
 import ltd.newbee.mall.config.ProjectConfig;
 import ltd.newbee.mall.controller.vo.*;
 import ltd.newbee.mall.dao.*;
+import ltd.newbee.mall.dto.OrderMessage;
 import ltd.newbee.mall.entity.*;
 import ltd.newbee.mall.exception.NewBeeMallException;
+import ltd.newbee.mall.redis.RedisCache;
 import ltd.newbee.mall.service.NewBeeMallOrderService;
 import ltd.newbee.mall.task.OrderUnPaidTask;
 import ltd.newbee.mall.task.TaskService;
-import ltd.newbee.mall.util.BeanUtil;
-import ltd.newbee.mall.util.NumberUtil;
-import ltd.newbee.mall.util.PageQueryUtil;
-import ltd.newbee.mall.util.PageResult;
+import ltd.newbee.mall.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -35,6 +39,8 @@ import static java.util.stream.Collectors.groupingBy;
 
 @Service
 public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
+    private static final Logger logger = LoggerFactory.getLogger(NewBeeMallSeckillServiceImpl.class);
+
 
     @Autowired
     private NewBeeMallOrderMapper newBeeMallOrderMapper;
@@ -54,6 +60,10 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
     private NewBeeMallSeckillSuccessMapper newBeeMallSeckillSuccessMapper;
     @Autowired
     private TaskService taskService;
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+    @Autowired
+    private RedisCache redisCache;
 
     @Override
     public PageResult<NewBeeMallOrder> getNewBeeMallOrdersPage(PageQueryUtil pageUtil) {
@@ -478,5 +488,105 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
             }
         }
         return null;
+    }
+
+    @Override
+    public String createOrderAsync(NewBeeMallUserVO user, Long couponUserId, List<NewBeeMallShoppingCartItemVO> myShoppingCartItems) {
+        //1.前置校验（快速失败）
+        List<Long> itemIdList = myShoppingCartItems.stream().
+                map(NewBeeMallShoppingCartItemVO::getCartItemId).
+                collect(Collectors.toList());
+        List<Long> goodsIds = myShoppingCartItems.stream().
+                map(NewBeeMallShoppingCartItemVO::getGoodsId).
+                collect(Collectors.toList());
+        //检验商品库存和状态
+        List<NewBeeMallGoods> newBeeMallGoods = newBeeMallGoodsMapper.selectByPrimaryKeys(goodsIds);
+        //检查状态
+        if (CollectionUtils.isEmpty(newBeeMallGoods)){
+            throw new NewBeeMallException(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
+        }
+        for (NewBeeMallGoods goods:newBeeMallGoods){
+            if (goods.getGoodsSellStatus() != Constants.SELL_STATUS_UP){
+                throw new NewBeeMallException(goods.getGoodsName() + "已下架，无法生成订单");
+            }
+        }
+        //检查库存
+        Map<Long, NewBeeMallGoods> goodsMap = newBeeMallGoods.stream().
+                collect(Collectors.toMap(NewBeeMallGoods::getGoodsId,
+                        Function.identity(), (entity1, entity2) -> entity1));
+        for (NewBeeMallShoppingCartItemVO item : myShoppingCartItems){
+            if (!goodsMap.containsKey(item.getGoodsId())){
+                throw new NewBeeMallException(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
+            }
+            if (item.getGoodsCount()>goodsMap.get(item.getGoodsId()).getStockNum()){
+                throw new NewBeeMallException(ServiceResultEnum.SHOPPING_ITEM_COUNT_ERROR.getResult());
+            }
+        }
+        
+        //2.创建订单消息（先生成 messageId）
+        OrderMessage orderMessage = new OrderMessage(user.getUserId(), itemIdList, couponUserId);
+        
+        //3.从 messageId 中提取 orderTaskId，确保两者一致
+        String orderTaskId = extractTaskId(orderMessage.getMessageId());
+        
+        //4.将购物车数据暂存到 redis，供消费者 MQ 使用
+        String cartDataKey = Constants.ORDER_CART_DATA_KEY + orderTaskId;
+        redisCache.setCacheObject(cartDataKey, myShoppingCartItems, 300, TimeUnit.SECONDS);
+
+        //5.初始化订单状态为处理中
+        String resultKey = Constants.ORDER_CREATE_RESULT_KEY + orderTaskId;
+        Map<String, Object> processingResult = new HashMap<>(4);
+        processingResult.put("status", "PROCESSING");
+        processingResult.put("message", "订单正在创建中...");
+        processingResult.put("timestamp", System.currentTimeMillis());
+        redisCache.setCacheObject(resultKey, processingResult, 300, TimeUnit.SECONDS);
+
+        //6.发送订单创建消息到 MQ
+        try {
+            rabbitTemplate.convertAndSend(
+                    Constants.ORDER_CREATE_EXCHANGE,
+                    Constants.ORDER_CREATE_ROUTING_KEY,
+                    orderMessage
+            );
+            logger.info("订单创建消息发送成功 - taskId: {}, userId: {}, messageId: {}",
+                    orderTaskId, user.getUserId(), orderMessage.getMessageId());
+        } catch (Exception e) {
+            logger.error("订单创建消息发送失败 - taskId: {}, userId: {}", orderTaskId, user.getUserId(), e);
+            // 发送失败，清理临时数据
+            redisCache.deleteObject(cartDataKey);
+            redisCache.deleteObject(resultKey);
+            throw new NewBeeMallException("订单创建失败，请稍后重试");
+        }
+
+        return orderTaskId;
+    }
+    
+    /**
+     * 从 messageId 中提取 taskId
+     */
+    private String extractTaskId(String messageId) {
+        if (messageId != null && messageId.startsWith("order_")) {
+            String[] parts = messageId.split("_");
+            if (parts.length >= 3) {
+                return "order_task_" + parts[1] + "_" + parts[2];
+            }
+        }
+        return messageId;
+    }
+
+    @Override
+    public Map<String, Object> getOrderCreateResult(String orderTaskId, Long userId) {
+        String resultKey = Constants.ORDER_CREATE_RESULT_KEY + orderTaskId;
+        Map<String,Object> result = redisCache.getCacheObject(resultKey);
+
+        if (result == null){
+            // 结果为空，可能是超时被删除了
+            Map<String, Object> timeoutResult = new HashMap<>(4);
+            timeoutResult.put("status", "TIMEOUT");
+            timeoutResult.put("message", "订单创建超时，请重新尝试");
+            timeoutResult.put("timestamp", System.currentTimeMillis());
+            return timeoutResult;
+        }
+        return result;
     }
 }

@@ -26,6 +26,24 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 订单创建进度提示模态框 -->
+                    <div id="orderCreatingModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:white; padding:30px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.3); z-index:9999;">
+                        <div style="text-align:center;">
+                            <div style="font-size:24px; color:#1baeae; margin-bottom:15px;">
+                                <i class="iconfont icon-loading" style="animation:spin 1s linear infinite;"></i>
+                            </div>
+                            <div style="font-size:16px; margin-bottom:10px;">订单正在创建中...</div>
+                            <div style="font-size:12px; color:#999;" id="orderCreatingMessage">请稍候，正在处理您的订单</div>
+                        </div>
+                    </div>
+
+                    <style>
+                        @keyframes spin {
+                            from { transform: rotate(0deg); }
+                            to { transform: rotate(360deg); }
+                        }
+                    </style>
                     <div class="box-bd">
                         <div class="uc-order-item uc-order-item-pay">
                             <div class="order-detail">
@@ -227,89 +245,101 @@
 <script th:src="@{/mall/js/bootstrap3.js}"></script>
 <script th:inline="javascript"> var _ctx = [[@{/}]]; </script>
 <script type="text/javascript">
-    $('#saveOrder').click(function () {
-        var userAddress = $(".user_address_label").html();
-        if (userAddress == '' || userAddress == '无') {
-            swal("请填写收货信息", {
-                icon: "error",
-            });
+    var orderTaskId = null;
+    var pollTimer = null;
+
+    $('#saveOrder').click(function() {
+        if ($(this).hasClass('disabled')) {
             return;
         }
-        if (userAddress.trim().length < 6) {
-            swal("请输入正确的收货信息", {
-                icon: "error",
-            });
-            return;
-        }
-        if ($('#isSeckillSettle').val()) {
-            window.location.href = _ctx + 'saveOrder/' + $('#seckillSuccessId').val() + '/' + $('#seckillSecretKey').val();
-        } else {
-            window.location.href = _ctx + 'saveOrder?couponUserId=' + ($('#my-coupon ul li.active input').val() || '');
-        }
-    });
 
-    function openUpdateModal() {
-        $('#personalInfoModal').modal('show');
-    }
+        // 禁用按钮防止重复提交
+        $(this).addClass('disabled');
 
-    //绑定modal上的保存按钮
-    $('#saveButton').click(function () {
-        var address = $("#address").val();
-        var userId = $("#userId").val();
-        var data = {
-            "userId": userId,
-            "address": address
-        };
+        // 显示创建中提示
+        $('#orderCreatingModal').show();
+
+        // 获取优惠券 ID（如果有）
+        var couponUserId = $('.coupon-item.selected').data('coupon-id');
+
+        // 发起异步订单创建请求
         $.ajax({
-            type: 'POST',//方法类型
-            url: '/personal/updateInfo',
-            contentType: 'application/json',
-            data: JSON.stringify(data),
-            success: function (result) {
+            url: '/order/createOrder',
+            type: 'POST',
+            data: {
+                couponUserId: couponUserId || null
+            },
+            success: function(result) {
                 if (result.resultCode == 200) {
-                    $('#personalInfoModal').modal('hide');
-                    window.location.reload();
+                    orderTaskId = result.data.orderTaskId;
+                    $('#orderCreatingMessage').text('订单创建中，请稍后...');
+                    // 开始轮询订单创建结果
+                    startPolling();
                 } else {
-                    $('#personalInfoModal').modal('hide');
-                    swal(result.message, {
-                        icon: "error",
-                    });
+                    $('#orderCreatingModal').hide();
+                    $('#saveOrder').removeClass('disabled');
+                    swal('订单创建失败', result.message || '未知错误', 'error');
                 }
             },
-            error: function () {
-                swal('操作失败', {
-                    icon: "error",
-                });
+            error: function() {
+                $('#orderCreatingModal').hide();
+                $('#saveOrder').removeClass('disabled');
+                swal('订单创建失败', '网络异常，请稍后重试', 'error');
             }
         });
     });
 
-    $('.order-detail-total table tr:first').hide();
+    function startPolling() {
+        var pollCount = 0;
+        var maxPollCount = 60; // 最多轮询 60 次
 
-    $('#my-coupon ul li').on('click', function (e) {
-        var priceTotal = [[${priceTotal}]];
-        if ($(e.target).closest('li').hasClass('active')) {
-            $(e.target).closest('li').removeClass('active');
-            $('.order-detail-total table tr:first').hide();
-            $('#priceTotal').text(priceTotal)
-            return;
-        }
-        $(e.target).closest('li').siblings().removeClass('active');
-        $(e.target).closest('li').addClass('active')
-        var discount = $('#my-coupon ul li.active div.left-desc .q-price strong').text();
-        // 检查订单价格
-        var finalTotal = parseInt(priceTotal) - parseInt(discount);
-        if (finalTotal <= 0) {
-            $(e.target).closest('li').removeClass('active');
-            swal('订单价格不能小于等于0元！', {
-                icon: "error",
+        pollTimer = setInterval(function() {
+            if (pollCount >= maxPollCount) {
+                clearInterval(pollTimer);
+                $('#orderCreatingModal').hide();
+                $('#saveOrder').removeClass('disabled');
+                swal('订单创建超时', '订单创建超时，请重新尝试', 'warning');
+                return;
+            }
+
+            $.ajax({
+                url: '/order/getOrderCreateResult',
+                type: 'GET',
+                data: {
+                    orderTaskId: orderTaskId
+                },
+                success: function(result) {
+                    if (result.resultCode == 200 && result.data) {
+                        var status = result.data.status;
+
+                        if (status === 'SUCCESS') {
+                            // 订单创建成功，跳转到订单详情页
+                            clearInterval(pollTimer);
+                            $('#orderCreatingModal').hide();
+                            window.location.href = '/orders/' + result.data.orderNo;
+                        } else if (status === 'FAIL') {
+                            // 订单创建失败
+                            clearInterval(pollTimer);
+                            $('#orderCreatingModal').hide();
+                            $('#saveOrder').removeClass('disabled');
+                            swal('订单创建失败', result.data.message, 'error');
+                        } else if (status === 'TIMEOUT') {
+                            // 订单创建超时
+                            clearInterval(pollTimer);
+                            $('#orderCreatingModal').hide();
+                            $('#saveOrder').removeClass('disabled');
+                            swal('订单创建超时', '订单创建超时，请重新尝试', 'warning');
+                        } else {
+                            // 仍在处理中
+                            pollCount++;
+                            $('#orderCreatingMessage').text(result.data.message || '订单正在创建中... (' + pollCount + '/' + maxPollCount + ')');
+                        }
+                    }
+                },
+                error: function() {
+                    pollCount++;
+                }
             });
-            return;
-        }
-        $('#discount').text(discount);
-        $('.order-detail-total table tr:first').show();
-        $('#priceTotal').text(finalTotal);
-    })
+        }, 1000); // 每秒轮询一次
+    }
 </script>
-</body>
-</html>

@@ -14,13 +14,14 @@
         <result column="user_name" jdbcType="VARCHAR" property="userName"/>
         <result column="user_phone" jdbcType="VARCHAR" property="userPhone"/>
         <result column="user_address" jdbcType="VARCHAR" property="userAddress"/>
+        <result column="coupon_id" jdbcType="BIGINT" property="couponId"/>
         <result column="is_deleted" jdbcType="TINYINT" property="isDeleted"/>
         <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
         <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
     </resultMap>
     <sql id="Base_Column_List">
         order_id, order_no, user_id, total_price, pay_status, pay_type, pay_time, order_status,
-    extra_info, user_name, user_phone, user_address, is_deleted, create_time, update_time
+    extra_info, user_name, user_phone, user_address, coupon_id, is_deleted, create_time, update_time
     </sql>
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
         select
@@ -121,11 +122,13 @@
                                           total_price, pay_status, pay_type,
                                           pay_time, order_status, extra_info,
                                           user_name, user_phone, user_address,
+                                          coupon_id,
                                           is_deleted, create_time, update_time)
         values (#{orderId,jdbcType=BIGINT}, #{orderNo,jdbcType=VARCHAR}, #{userId,jdbcType=BIGINT},
                 #{totalPrice,jdbcType=INTEGER}, #{payStatus,jdbcType=TINYINT}, #{payType,jdbcType=TINYINT},
                 #{payTime,jdbcType=TIMESTAMP}, #{orderStatus,jdbcType=TINYINT}, #{extraInfo,jdbcType=VARCHAR},
                 #{userName,jdbcType=VARCHAR}, #{userPhone,jdbcType=VARCHAR}, #{userAddress,jdbcType=VARCHAR},
+                #{couponId,jdbcType=BIGINT},
                 #{isDeleted,jdbcType=TINYINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
     </insert>
     <insert id="insertSelective" useGeneratedKeys="true" keyProperty="orderId"
@@ -167,6 +170,9 @@
             </if>
             <if test="userAddress != null">
                 user_address,
+            </if>
+            <if test="couponId != null">
+                coupon_id,
             </if>
             <if test="isDeleted != null">
                 is_deleted,
@@ -214,6 +220,9 @@
             </if>
             <if test="userAddress != null">
                 #{userAddress,jdbcType=VARCHAR},
+            </if>
+            <if test="couponId != null">
+                #{couponId,jdbcType=BIGINT},
             </if>
             <if test="isDeleted != null">
                 #{isDeleted,jdbcType=TINYINT},
@@ -286,6 +295,9 @@
             <if test="userAddress != null">
                 user_address = #{userAddress,jdbcType=VARCHAR},
             </if>
+            <if test="couponId != null">
+                coupon_id = #{couponId,jdbcType=BIGINT},
+            </if>
             <if test="isDeleted != null">
                 is_deleted = #{isDeleted,jdbcType=TINYINT},
             </if>
@@ -311,6 +323,7 @@
             user_name    = #{userName,jdbcType=VARCHAR},
             user_phone   = #{userPhone,jdbcType=VARCHAR},
             user_address = #{userAddress,jdbcType=VARCHAR},
+            coupon_id    = #{couponId,jdbcType=BIGINT},
             is_deleted   = #{isDeleted,jdbcType=TINYINT},
             create_time  = #{createTime,jdbcType=TIMESTAMP},
             update_time  = #{updateTime,jdbcType=TIMESTAMP}

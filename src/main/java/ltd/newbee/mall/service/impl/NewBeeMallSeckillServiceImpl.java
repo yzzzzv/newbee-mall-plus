@@ -186,7 +186,6 @@ public class NewBeeMallSeckillServiceImpl implements NewBeeMallSeckillService {
         }
         //创建秒杀消息并且发送到 MQ
         SeckillMessage message =new SeckillMessage(seckillId , userId);
-
         //将秒杀信息存入到Redis，用于后续查询结果（设置过期时间）
         String resultKey = Constants.SECKILL_RESULT_KEY + seckillId + ":" + userId;
         Map<String,Object> queueingResult = new HashMap<>(4);

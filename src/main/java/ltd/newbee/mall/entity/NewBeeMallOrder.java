@@ -38,6 +38,7 @@ public class NewBeeMallOrder {
     // 新增字段
     private String userName;
     private String userPhone;
+    private Long couponId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
@@ -157,6 +158,7 @@ public class NewBeeMallOrder {
         sb.append(", orderId=").append(orderId);
         sb.append(", orderNo=").append(orderNo);
         sb.append(", userId=").append(userId);
+        sb.append(", couponId=").append(couponId);
         sb.append(", totalPrice=").append(totalPrice);
         sb.append(", payStatus=").append(payStatus);
         sb.append(", payType=").append(payType);

@@ -92,64 +92,49 @@ public class Constants {
      * 字符编码
      */
     public static final String UTF_ENCODING = "UTF-8";
-
-    /**
-     * 秒杀下单盐值
-     */
-    public static final String SECKILL_ORDER_SALT = "asdk23423@jjjas";
-
-    public static final String REDIS_KEY_PREFIX = "newbee-mall-plus:";
-
-    /**
-     * 秒杀商品库存缓存
-     */
-    public static final String SECKILL_GOODS_STOCK_KEY = REDIS_KEY_PREFIX + "seckill_goods_stock:";
-
-    /**
-     * 秒杀商品缓存
-     */
-    public static final String SECKILL_KEY = REDIS_KEY_PREFIX + "seckill:";
-    /**
-     * 秒杀商品详情页面缓存
-     */
-    public static final String SECKILL_GOODS_DETAIL = REDIS_KEY_PREFIX + "seckill_goods_detail:";
-    /**
-     * 秒杀商品列表页面缓存
-     */
-    public static final String SECKILL_GOODS_LIST = REDIS_KEY_PREFIX + "seckill_goods_list";
-
-    /**
-     * 秒杀成功的用户set缓存
-     */
-    public static final String SECKILL_SUCCESS_USER_ID = REDIS_KEY_PREFIX + "seckill_success_user_id:";
-
-    /**
-     * 秒杀令牌前缀
-     */
-    public static final String SECKILL_TOKEN_PREFIX = REDIS_KEY_PREFIX + "seckill_token:";
-
-    /**
-     * 服务器盐值（用于生成令牌）
-     */
-    public static final String SERVER_SALT = "newbee_mall_plus_seckill_salt_2026";
-
-    /**
-     * 秒杀队列相关配置
-     */
-    public static final String SECKILL_EXCHANGE = "seckill.exchange.direct";
     
-    public static final String SECKILL_ROUTING_KEY = "seckill.order.create";
+    /**
+     * Redis 相关常量
+     */
+    public static final String REDIS_KEY_PREFIX = "newbee_mall_plus:";
     
-    public static final String SECKILL_QUEUE = "seckill.order.queue";
+    /**
+     * 秒杀相关盐值
+     */
+    public static final String SERVER_SALT = "newbee_mall_plus_server_salt";
 
     /**
-     * 秒杀结果缓存键（用于前端轮询）
+     * 秒杀相关 Redis Key
      */
-    public static final String SECKILL_RESULT_KEY = REDIS_KEY_PREFIX + "seckill_result:";
-
+    public static final String SECKILL_KEY = "seckill:";
+    public static final String SECKILL_GOODS_STOCK_KEY = "seckill:stock:";
+    public static final String SECKILL_RESULT_KEY = "seckill:result:";
+    public static final String SECKILL_PROCESSED_KEY = "seckill:processed:";
+    public static final String SECKILL_ORDER_SALT = "newbee_mall_plus_seckill";
+    public static final String SECKILL_GOODS_DETAIL = "seckill:goods:";
+    public static final String SECKILL_GOODS_LIST = "seckill:goods:list";
+    public static final String SECKILL_SUCCESS_USER_ID = "seckill:success:userId:";
+    public static final String SECKILL_TOKEN_PREFIX = "seckill:token:";
+    
     /**
-     * 已处理消息的键前缀（幂等性检查）
+     * 订单创建相关 Redis Key
      */
-    public static final String SECKILL_PROCESSED_KEY = REDIS_KEY_PREFIX + "seckill_processed:";
+    public static final String ORDER_CART_DATA_KEY = "order:cart:data:";
+    public static final String ORDER_CREATE_RESULT_KEY = "order:create:result:";
+    public static final String ORDER_PROCESSED_KEY = "order:processed:";
+    
+    /**
+     * 秒杀队列相关常量
+     */
+    public static final String SECKILL_QUEUE = "seckill.queue";
+    public static final String SECKILL_EXCHANGE = "seckill.exchange";
+    public static final String SECKILL_ROUTING_KEY = "seckill.routing.key";
+    
+    /**
+     * 订单创建队列相关常量
+     */
+    public static final String ORDER_CREATE_QUEUE = "order.create.queue";
+    public static final String ORDER_CREATE_EXCHANGE = "order.create.exchange";
+    public static final String ORDER_CREATE_ROUTING_KEY = "order.create.routing.key";
 
 }
