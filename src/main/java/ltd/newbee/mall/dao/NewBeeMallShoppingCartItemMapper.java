@@ -33,4 +33,6 @@ public interface NewBeeMallShoppingCartItemMapper {
     int updateByPrimaryKey(NewBeeMallShoppingCartItem record);
 
     int deleteBatch(List<Long> ids);
+
+    int deleteByGoodsIds(@Param("userId") Long userId, @Param("goodsIds") List<Long> goodsIds);
 }

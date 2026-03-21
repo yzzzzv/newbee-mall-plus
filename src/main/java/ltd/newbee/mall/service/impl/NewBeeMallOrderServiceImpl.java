@@ -383,8 +383,14 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
         int total = newBeeMallOrderMapper.getTotalNewBeeMallOrders(pageUtil);
         List<NewBeeMallOrderListVO> orderListVOS = new ArrayList<>();
         if (total > 0) {
+            // 默认按支付时间倒序排序，未支付的订单按创建时间倒序
+            if (StringUtils.isEmpty((CharSequence) pageUtil.get("sortField"))) {
+                pageUtil.put("sortField", "pay_time");
+                pageUtil.put("order", "desc");
+
+            }
             List<NewBeeMallOrder> newBeeMallOrders = newBeeMallOrderMapper.findNewBeeMallOrderList(pageUtil);
-            // 数据转换 将实体类转成vo
+            // 数据转换 将实体类转成 vo
             orderListVOS = BeanUtil.copyList(newBeeMallOrders, NewBeeMallOrderListVO.class);
             // 设置订单状态中文显示值
             for (NewBeeMallOrderListVO newBeeMallOrderListVO : orderListVOS) {
@@ -398,7 +404,7 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
                     // 封装每个订单列表对象的订单项数据
                     if (itemByOrderIdMap.containsKey(newBeeMallOrderListVO.getOrderId())) {
                         List<NewBeeMallOrderItem> orderItemListTemp = itemByOrderIdMap.get(newBeeMallOrderListVO.getOrderId());
-                        // 将NewBeeMallOrderItem对象列表转换成NewBeeMallOrderItemVO对象列表
+                        // 将 NewBeeMallOrderItem 对象列表转换成 NewBeeMallOrderItemVO 对象列表
                         List<NewBeeMallOrderItemVO> newBeeMallOrderItemVOS = BeanUtil.copyList(orderItemListTemp, NewBeeMallOrderItemVO.class);
                         newBeeMallOrderListVO.setNewBeeMallOrderItemVOS(newBeeMallOrderItemVOS);
                     }
@@ -474,6 +480,14 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
             return ServiceResultEnum.DB_ERROR.getResult();
         }
         taskService.removeTask(new OrderUnPaidTask(newBeeMallOrder.getOrderId()));
+        //支付成功后删除购物车列表
+        List<NewBeeMallOrderItem> orderItems = newBeeMallOrderItemMapper.selectByOrderId(newBeeMallOrder.getOrderId());
+        if (!CollectionUtils.isEmpty(orderItems)){
+            List<Long> goodIds = orderItems.stream().
+                    map(NewBeeMallOrderItem::getGoodsId).
+                    collect(Collectors.toList());
+            newBeeMallShoppingCartItemMapper.deleteByGoodsIds(newBeeMallOrder.getUserId(),goodIds);
+        }
         return ServiceResultEnum.SUCCESS.getResult();
     }
 
