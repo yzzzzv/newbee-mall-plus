@@ -59,4 +59,9 @@ public class IndexController {
         request.setAttribute("recommendGoodses", recommendGoodses);
         return "mall/index";
     }
+
+    @GetMapping("/sales-rank")
+    public String salesRankPage() {
+        return "mall/sales-rank";
+    }
 }

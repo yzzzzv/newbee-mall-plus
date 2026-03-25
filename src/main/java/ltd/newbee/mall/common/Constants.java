@@ -117,13 +117,6 @@ public class Constants {
     public static final String SECKILL_TOKEN_PREFIX = "seckill:token:";
     
     /**
-     * 订单创建相关 Redis Key
-     */
-    public static final String ORDER_CART_DATA_KEY = "order:cart:data:";
-    public static final String ORDER_CREATE_RESULT_KEY = "order:create:result:";
-    public static final String ORDER_PROCESSED_KEY = "order:processed:";
-    
-    /**
      * 秒杀队列相关常量
      */
     public static final String SECKILL_QUEUE = "seckill.queue";
@@ -131,10 +124,24 @@ public class Constants {
     public static final String SECKILL_ROUTING_KEY = "seckill.routing.key";
     
     /**
-     * 订单创建队列相关常量
+     * 订单创建相关常量
      */
-    public static final String ORDER_CREATE_QUEUE = "order.create.queue";
     public static final String ORDER_CREATE_EXCHANGE = "order.create.exchange";
-    public static final String ORDER_CREATE_ROUTING_KEY = "order.create.routing.key";
+    public static final String ORDER_CREATE_QUEUE = "order.create.queue";
+    public static final String ORDER_CREATE_ROUTING_KEY = "order.create.key";
+    public static final String ORDER_CART_DATA_KEY = "order:cart:data:";
+    public static final String ORDER_CREATE_RESULT_KEY = "order:create:result:";
+    public static final String ORDER_PROCESSED_KEY = "order:processed:";
+    
+    // 商品销量排行榜相关常量
+    public static final String SALES_RANK_DAILY_KEY = "newbee:mall:sales:daily:";
+    public static final String SALES_RANK_WEEKLY_KEY = "newbee:mall:sales:weekly:";
+    public static final String SALES_RANK_MONTHLY_KEY = "newbee:mall:sales:monthly:";
+    public static final String SALES_RANK_TOTAL_KEY = "newbee:mall:sales:total";
+    
+    // RabbitMQ 商品销量更新相关
+    public static final String GOODS_SALES_UPDATE_EXCHANGE = "goods.sales.update.exchange";
+    public static final String GOODS_SALES_UPDATE_QUEUE = "goods.sales.update.queue";
+    public static final String GOODS_SALES_UPDATE_ROUTING_KEY = "goods.sales.update.key";
 
 }

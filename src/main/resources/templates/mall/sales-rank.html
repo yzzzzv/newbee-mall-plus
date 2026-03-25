@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>热销排行榜</title>
+    <link rel="stylesheet" th:href="@{/mall/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/mall/css/common.css}">
+    <link rel="stylesheet" th:href="@{/mall/styles/header.css}">
+    <link rel="stylesheet" th:href="@{/mall/styles/search.css}">
+    <style>
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rank-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            flex: 1;
+        }
+
+        .rank-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .rank-title .fire-icon {
+            font-size: 36px;
+            margin-right: 10px;
+            animation: fire 1.5s ease-in-out infinite;
+        }
+
+        @keyframes fire {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .rank-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .rank-tabs .nav-item {
+            cursor: pointer;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            background: #f8f8f8;
+            border-radius: 25px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .rank-tabs .nav-item:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .rank-tabs .nav-item.active {
+            background: linear-gradient(135deg, #1baeae, #14c4c4);
+            color: white;
+            box-shadow: 0 4px 12px rgba(27, 174, 174, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .rank-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border-color: #1baeae;
+        }
+
+        .rank-num {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            border-radius: 50%;
+            margin-right: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .rank-num.top1 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+        }
+
+        .rank-num.top2 {
+            background: linear-gradient(135deg, #C0C0C0, #808080);
+            box-shadow: 0 4px 12px rgba(192, 192, 192, 0.4);
+        }
+
+        .rank-num.top3 {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.4);
+        }
+
+        .rank-num.normal {
+            background: linear-gradient(135deg, #e0e0e0, #b0b0b0);
+            color: #666;
+        }
+
+        .rank-goods-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid #f0f0f0;
+        }
+
+        .rank-goods-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .rank-goods-name {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            font-weight: 500;
+        }
+
+        .rank-goods-info-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .rank-goods-price {
+            color: #ff4400;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .rank-goods-price::before {
+            content: '¥';
+            font-size: 16px;
+            margin-right: 2px;
+        }
+
+        .rank-goods-sales {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sales-text {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .sales-badge {
+            background: linear-gradient(135deg, #ff6b35, #ff4400);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(255, 68, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 60px 20px !important;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1baeae;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px !important;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .site-footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{mall/header::header-fragment}"></div>
+
+<div class="rank-container">
+    <h2 class="rank-title">
+        <span class="fire-icon">🔥</span>热销商品排行榜
+    </h2>
+
+    <ul class="nav rank-tabs">
+        <li class="nav-item active" onclick="changeRankType(1)">今日热销</li>
+        <li class="nav-item" onclick="changeRankType(2)">本周热销</li>
+        <li class="nav-item" onclick="changeRankType(3)">本月热销</li>
+        <li class="nav-item" onclick="changeRankType(4)">总热销榜</li>
+    </ul>
+
+    <div id="rankList" class="rank-list"></div>
+</div>
+
+<div th:replace="~{mall/footer::footer-fragment}"></div>
+
+<script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/mall/js/common.js}"></script>
+<script>
+    let currentRankType = 1;
+
+    $(document).ready(function() {
+        loadRankList(currentRankType);
+    });
+
+    function changeRankType(rankType) {
+        currentRankType = rankType;
+        $('.rank-tabs .nav-item').removeClass('active');
+        $(`.rank-tabs .nav-item[onclick="changeRankType(${rankType})"]`).addClass('active');
+        loadRankList(rankType);
+    }
+
+    function loadRankList(rankType) {
+        $('#rankList').html(`
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <p style="color: #999; font-size: 14px;">正在加载热销榜单...</p>
+            </div>
+        `);
+
+        $.ajax({
+            url: '/api/goods/sales/rank/info',
+            type: 'GET',
+            data: {
+                rankType: rankType,
+                limit: 20
+            },
+            success: function(result) {
+                if (result.resultCode === 200 && result.data && result.data.goodsList) {
+                    renderRankList(result.data.goodsList, rankType);
+                } else {
+                    $('#rankList').html(`
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <p>暂无数据</p>
+                        </div>
+                    `);
+                }
+            },
+            error: function() {
+                $('#rankList').html(`
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <p style="color: #ff4400;">加载失败，请稍后重试</p>
+                    </div>
+                `);
+            }
+        });
+    }
+
+    function renderRankList(goodsList, rankType) {
+        if (!goodsList || goodsList.length === 0) {
+            $('#rankList').html(`
+                <div class="empty-state">
+                    <div class="empty-state-icon">📦</div>
+                    <p>暂无数据</p>
+                </div>
+            `);
+            return;
+        }
+
+        let html = '';
+        goodsList.forEach((goods, index) => {
+            const rank = index + 1;
+            let rankClass = 'normal';
+            if (rank === 1) rankClass = 'top1';
+            else if (rank === 2) rankClass = 'top2';
+            else if (rank === 3) rankClass = 'top3';
+
+            html += `
+                <div class="rank-item" onclick="window.location.href='/goods/detail/${goods.goodsId}'">
+                    <div class="rank-num ${rankClass}">${rank}</div>
+                    <img src="${goods.goodsCoverImg}" alt="${goods.goodsName}" class="rank-goods-img" onerror="this.src='/mall/image/no-image.jpg'">
+                    <div class="rank-goods-info">
+                        <div class="rank-goods-name">${goods.goodsName}</div>
+                        <div class="rank-goods-info-bottom">
+                            <div class="rank-goods-price">${(goods.sellingPrice / 100).toFixed(2)}</div>
+                            <div class="rank-goods-sales">
+                                <span class="sales-text">销量：${goods.salesCount || 0}件</span>
+                                ${rank <= 3 ? '<span class="sales-badge">HOT</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        $('#rankList').html(html);
+    }
+</script>
+
+</body>
+</html>

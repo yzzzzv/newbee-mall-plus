@@ -16,6 +16,7 @@ import ltd.newbee.mall.dto.OrderMessage;
 import ltd.newbee.mall.entity.*;
 import ltd.newbee.mall.exception.NewBeeMallException;
 import ltd.newbee.mall.redis.RedisCache;
+import ltd.newbee.mall.service.NewBeeMallGoodsSalesService;
 import ltd.newbee.mall.service.NewBeeMallOrderService;
 import ltd.newbee.mall.task.OrderUnPaidTask;
 import ltd.newbee.mall.task.TaskService;
@@ -64,6 +65,8 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
     private RabbitTemplate rabbitTemplate;
     @Autowired
     private RedisCache redisCache;
+    @Autowired
+    private NewBeeMallGoodsSalesService newBeeMallGoodsSalesService;
 
     @Override
     public PageResult<NewBeeMallOrder> getNewBeeMallOrdersPage(PageQueryUtil pageUtil) {
@@ -467,7 +470,6 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
         if (newBeeMallOrder == null) {
             return ServiceResultEnum.ORDER_NOT_EXIST_ERROR.getResult();
         }
-        // 订单状态判断 非待支付状态下不进行修改操作
         if (newBeeMallOrder.getOrderStatus().intValue() != NewBeeMallOrderStatusEnum.ORDER_PRE_PAY.getOrderStatus()) {
             return ServiceResultEnum.ORDER_STATUS_ERROR.getResult();
         }
@@ -480,14 +482,23 @@ public class NewBeeMallOrderServiceImpl implements NewBeeMallOrderService {
             return ServiceResultEnum.DB_ERROR.getResult();
         }
         taskService.removeTask(new OrderUnPaidTask(newBeeMallOrder.getOrderId()));
-        //支付成功后删除购物车列表
+        
         List<NewBeeMallOrderItem> orderItems = newBeeMallOrderItemMapper.selectByOrderId(newBeeMallOrder.getOrderId());
-        if (!CollectionUtils.isEmpty(orderItems)){
-            List<Long> goodIds = orderItems.stream().
-                    map(NewBeeMallOrderItem::getGoodsId).
-                    collect(Collectors.toList());
-            newBeeMallShoppingCartItemMapper.deleteByGoodsIds(newBeeMallOrder.getUserId(),goodIds);
+        if (!CollectionUtils.isEmpty(orderItems)) {
+            List<Long> goodsIds = orderItems.stream()
+                    .map(NewBeeMallOrderItem::getGoodsId)
+                    .collect(Collectors.toList());
+            newBeeMallShoppingCartItemMapper.deleteByGoodsIds(newBeeMallOrder.getUserId(), goodsIds);
+            
+            for (NewBeeMallOrderItem item : orderItems) {
+                newBeeMallGoodsSalesService.updateGoodsSales(
+                    item.getGoodsId(), 
+                    item.getGoodsCount(), 
+                    newBeeMallOrder.getOrderId()
+                );
+            }
         }
+        
         return ServiceResultEnum.SUCCESS.getResult();
     }
 

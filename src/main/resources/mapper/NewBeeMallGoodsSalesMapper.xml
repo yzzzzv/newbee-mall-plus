@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ltd.newbee.mall.dao.NewBeeMallGoodsSalesMapper">
+
+    <resultMap id="BaseResultMap" type="ltd.newbee.mall.entity.NewBeeMallGoodsSales">
+        <id column="goods_id" jdbcType="BIGINT" property="goodsId"/>
+        <result column="total_sales" jdbcType="INTEGER" property="totalSales"/>
+        <result column="monthly_sales" jdbcType="INTEGER" property="monthlySales"/>
+        <result column="weekly_sales" jdbcType="INTEGER" property="weeklySales"/>
+        <result column="daily_sales" jdbcType="INTEGER" property="dailySales"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        goods_id, total_sales, monthly_sales, weekly_sales, daily_sales, update_time
+    </sql>
+
+    <update id="batchUpdateSales">
+        <foreach collection="salesList" item="sales" separator=";">
+            INSERT INTO tb_newbee_mall_goods_sales
+            (goods_id, total_sales, monthly_sales, weekly_sales, daily_sales, update_time)
+            VALUES
+            (#{sales.goodsId}, #{sales.totalSales}, #{sales.monthlySales},
+             #{sales.weeklySales}, #{sales.dailySales}, NOW())
+            ON DUPLICATE KEY UPDATE
+            total_sales = total_sales + #{sales.totalSales},
+            monthly_sales = monthly_sales + #{sales.monthlySales},
+            weekly_sales = weekly_sales + #{sales.weeklySales},
+            daily_sales = daily_sales + #{sales.dailySales},
+            update_time = NOW()
+        </foreach>
+    </update>
+
+    <update id="updateSales">
+        INSERT INTO tb_newbee_mall_goods_sales
+        (goods_id, total_sales, monthly_sales, weekly_sales, daily_sales, update_time)
+        VALUES
+        (#{goodsId}, #{count}, #{count}, #{count}, #{count}, NOW())
+        ON DUPLICATE KEY UPDATE
+        total_sales = total_sales + #{count},
+        monthly_sales = monthly_sales + #{count},
+        weekly_sales = weekly_sales + #{count},
+        daily_sales = daily_sales + #{count},
+        update_time = NOW()
+    </update>
+
+    <select id="selectByGoodsId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM tb_newbee_mall_goods_sales
+        WHERE goods_id = #{goodsId}
+    </select>
+</mapper>

@@ -46,4 +46,15 @@ public class NewBeeMallGoodsDetailVO implements Serializable {
 
     private String petDescription; // 宠物描述
 
+
+    /**
+     * 排名
+     */
+    private Integer rank;
+
+    /**
+     * 销量
+     */
+    private Integer salesCount;
+
 }

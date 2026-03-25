@@ -33,6 +33,11 @@
                 </del>
             </div>
 
+            <!-- 商品销量排行榜信息 -->
+            <div class="rank-info mr40 ml20 mt20" id="rankInfo">
+                <div class="rank-loading">正在加载排名信息...</div>
+            </div>
+
             <!-- 宠物专属信息展示区域 -->
             <div class="pet-info ml20 mt20" th:if="${goodsDetail.petType != null and goodsDetail.petType != ''}">
                 <div class="pet-item">
@@ -95,6 +100,113 @@
 <script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
 <script th:src="@{/admin/plugins/sweetalert/sweetalert.min.js}"></script>
 <script th:src="@{/mall/js/search.js}" type="text/javascript"></script>
+<style>
+    .rank-info {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 4px;
+    }
+    .rank-item {
+        display: inline-block;
+        margin-right: 20px;
+        text-align: center;
+    }
+    .rank-badge {
+        display: inline-block;
+        min-width: 60px;
+        height: 36px;
+        line-height: 36px;
+        padding: 0 10px;
+        background: linear-gradient(45deg, #ff6b00, #ff8a00);
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 18px;
+        box-shadow: 0 2px 8px rgba(255,107,0,0.3);
+    }
+    .rank-label {
+        display: block;
+        margin-top: 8px;
+        color: #666;
+        font-size: 12px;
+    }
+    .rank-loading {
+        color: #999;
+        font-size: 14px;
+    }
+    .rank-error {
+        color: #999;
+        font-size: 12px;
+    }
+</style>
+<script type="text/javascript">
+    // 加载商品排名信息
+    function loadRankInfo() {
+        const goodsId = [[${goodsDetail.goodsId}]];
+        if (!goodsId) {
+            $('#rankInfo').html('<div class="rank-error">商品信息不可用</div>');
+            return;
+        }
+
+        $.ajax({
+            url: '/api/goods/sales/rank/' + goodsId,
+            type: 'GET',
+            success: function(result) {
+                if (result.resultCode === 200 && result.data) {
+                    renderRankInfo(result.data);
+                } else {
+                    $('#rankInfo').html('<div class="rank-error">暂无排名数据</div>');
+                }
+            },
+            error: function() {
+                $('#rankInfo').html('<div class="rank-error">加载失败</div>');
+            }
+        });
+    }
+
+    function renderRankInfo(data) {
+        let html = '';
+        
+        // 日榜
+        if (data.dailyRank && data.dailyRank > 0) {
+            html += createRankItem('今日爆款', data.dailyRank);
+        }
+        
+        // 周榜
+        if (data.weeklyRank && data.weeklyRank > 0) {
+            html += createRankItem('本周热销', data.weeklyRank);
+        }
+        
+        // 月榜
+        if (data.monthlyRank && data.monthlyRank > 0) {
+            html += createRankItem('本月热卖', data.monthlyRank);
+        }
+        
+        // 总榜
+        if (data.totalRank && data.totalRank > 0) {
+            html += createRankItem('总销量榜', data.totalRank);
+        }
+        
+        if (html === '') {
+            html = '<div class="rank-error">该商品暂未进入排行榜</div>';
+        }
+        
+        $('#rankInfo').html(html);
+    }
+
+    function createRankItem(label, rank) {
+        return `
+            <div class="rank-item">
+                <span class="rank-badge">第${rank}名</span>
+                <span class="rank-label">${label}</span>
+            </div>
+        `;
+    }
+
+    $(document).ready(function() {
+        loadRankInfo();
+    });
+</script>
 <script type="text/javascript">
     /**
      * 添加到购物车
